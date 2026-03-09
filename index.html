@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rio Bistro — Riomaggiore, Cinque Terre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500&family=Cormorant:ital,wght@1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black:       #080807;
+      --black-soft:  #111110;
+      --white:       #FAF8F4;
+      --white-dim:   #E8E4DC;
+      --gold:        #C8A96E;
+      --gold-light:  #DFC08A;
+      --gold-dim:    #8A6E3E;
+      --terracotta:  #B56B4A;
+      --text-muted:  #7A766D;
+      --border:      rgba(200, 169, 110, 0.18);
+
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body:    'DM Sans', sans-serif;
+      --font-italic:  'Cormorant', Georgia, serif;
+
+      --ease-luxury: cubic-bezier(0.25, 0.1, 0.1, 1);
+      --ease-reveal:  cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    ::selection { background: var(--gold); color: var(--black); }
+
+    /* ─── CUSTOM CURSOR ─── */
+    .cursor {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s var(--ease-luxury), opacity 0.3s;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(200,169,110,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.35s var(--ease-luxury), width 0.3s, height 0.3s, opacity 0.3s;
+    }
+    .cursor-ring.hover { width: 56px; height: 56px; border-color: var(--gold); }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+    /* ─── UTILITIES ─── */
+    .gold { color: var(--gold); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    /* ─── REVEAL ANIMATIONS ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.9s var(--ease-reveal), transform 0.9s var(--ease-reveal);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.22s; }
+    .reveal-delay-3 { transition-delay: 0.36s; }
+    .reveal-delay-4 { transition-delay: 0.5s; }
+
+    /* ─── NAVIGATION ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 56px;
+      transition: padding 0.5s var(--ease-luxury), background 0.5s;
+    }
+    nav.scrolled {
+      padding: 18px 56px;
+      background: rgba(8, 8, 7, 0.92);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      color: var(--white);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .nav-logo span { color: var(--gold); }
+
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--white-dim);
+      text-decoration: none;
+      position: relative;
+      transition: color 0.3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.4s var(--ease-luxury);
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-reserve {
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold-dim);
+      padding: 10px 24px;
+      text-decoration: none;
+      transition: background 0.3s, color 0.3s;
+    }
+    .nav-reserve:hover { background: var(--gold); color: var(--black); }
+
+    /* ─── HERO ─── */
+    #hero {
+      position: relative;
+      height: 100vh;
+      min-height: 700px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 60%, rgba(200,169,110,0.07) 0%, transparent 70%),
+        linear-gradient(180deg, rgba(8,8,7,0.3) 0%, rgba(8,8,7,0.6) 60%, rgba(8,8,7,0.95) 100%),
+        url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1800&q=80') center/cover no-repeat;
+      transform: scale(1.08);
+      transition: transform 8s var(--ease-luxury);
+    }
+    #hero.loaded .hero-bg { transform: scale(1); }
+
+    /* Grain overlay */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeUp 1s 0.3s var(--ease-reveal) forwards;
+    }
+    .hero-eyebrow::before, .hero-eyebrow::after {
+      content: '—';
+      margin: 0 12px;
+      opacity: 0.5;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 9vw, 8.5rem);
+      font-weight: 300;
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeUp 1.1s 0.5s var(--ease-reveal) forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      font-weight: 300;
+      color: var(--gold);
+      display: block;
+    }
+
+    .hero-tagline {
+      font-family: var(--font-italic);
+      font-size: clamp(1rem, 1.8vw, 1.3rem);
+      font-style: italic;
+      font-weight: 300;
+      color: var(--white-dim);
+      margin-top: 28px;
+      letter-spacing: 0.04em;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeUp 1.1s 0.75s var(--ease-reveal) forwards;
+    }
+
+    .hero-divider {
+      width: 1px;
+      height: 80px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      margin: 48px auto 0;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeUp 1s 1s var(--ease-reveal) forwards;
+    }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      z-index: 2;
+      opacity: 0;
+      animation: fadeUp 1s 1.3s var(--ease-reveal) forwards;
+    }
+
+    /* Stars floating decoration */
+    .hero-star {
+      position: absolute;
+      z-index: 2;
+      color: var(--gold);
+      font-size: 1rem;
+      opacity: 0.6;
+      animation: starPulse 4s infinite ease-in-out;
+    }
+    .hero-star:nth-child(1) { top: 20%; right: 12%; animation-delay: 0s; }
+    .hero-star:nth-child(2) { bottom: 30%; left: 8%; animation-delay: 1.5s; font-size: 0.7rem; }
+
+    @keyframes starPulse {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.2); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── SECTION SHARED ─── */
+    section { padding: 120px 0; }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 56px;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 0 0 40px;
+      height: 1px;
+      background: var(--gold-dim);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+    .section-title em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    /* ─── ABOUT ─── */
+    #about { background: var(--black); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 100px;
+      align-items: center;
+    }
+
+    .about-image-wrap {
+      position: relative;
+    }
+    .about-image-wrap::before {
+      content: '';
+      position: absolute;
+      top: -20px; left: -20px;
+      right: 20px; bottom: 20px;
+      border: 1px solid var(--border);
+      z-index: 0;
+    }
+    .about-image {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      display: block;
+      position: relative;
+      z-index: 1;
+      filter: saturate(0.85) contrast(1.05);
+    }
+
+    .about-badge {
+      position: absolute;
+      bottom: -24px; right: -24px;
+      z-index: 2;
+      width: 110px; height: 110px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--black);
+      text-align: center;
+    }
+    .about-badge .star-symbol { font-size: 1.4rem; line-height: 1; }
+    .about-badge span {
+      font-family: var(--font-body);
+      font-size: 0.55rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .about-body p {
+      font-size: 1.05rem;
+      color: var(--white-dim);
+      margin-bottom: 20px;
+      line-height: 1.85;
+    }
+
+    .about-stats {
+      display: flex;
+      gap: 48px;
+      margin-top: 48px;
+      padding-top: 48px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      font-weight: 300;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* ─── MENU DEGUSTAZIONE ─── */
+    #menu {
+      background: var(--black-soft);
+      position: relative;
+      overflow: hidden;
+    }
+    #menu::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200,169,110,0.05) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .menu-header {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+    .menu-header .section-label {
+      justify-content: center;
+    }
+    .menu-header .section-label::after { display: none; }
+    .menu-header .section-label::before {
+      content: '';
+      flex: 0 0 40px;
+      height: 1px;
+      background: var(--gold-dim);
+    }
+
+    .menu-intro {
+      font-family: var(--font-italic);
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      margin-top: 20px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.8;
+    }
+
+    .menu-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 64px;
+      border-bottom: 1px solid var(--border);
+    }
+    .menu-tab {
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.3s;
+      font-family: var(--font-body);
+      font-weight: 400;
+    }
+    .menu-tab::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.4s var(--ease-luxury);
+    }
+    .menu-tab.active { color: var(--gold); }
+    .menu-tab.active::after { width: 100%; }
+
+    .menu-panel { display: none; }
+    .menu-panel.active { display: block; }
+
+    .menu-items {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .menu-item {
+      display: flex;
+      gap: 24px;
+      align-items: baseline;
+      padding: 28px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: border-color 0.3s;
+      position: relative;
+    }
+    .menu-item::before {
+      content: attr(data-course);
+      position: absolute;
+      left: -80px;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 60px;
+      text-align: right;
+    }
+    .menu-item:hover { border-color: var(--border); }
+    .menu-item-info { flex: 1; }
+    .menu-item-name {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      margin-bottom: 6px;
+    }
+    .menu-item-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      font-style: italic;
+      font-family: var(--font-italic);
+    }
+    .menu-item-pairing {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-top: 8px;
+    }
+    .menu-item-price {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .menu-cta {
+      text-align: center;
+      margin-top: 60px;
+    }
+    .menu-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* ─── TERRAZZA ─── */
+    #terrazza {
+      background: var(--black);
+      overflow: hidden;
+    }
+
+    .terrazza-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 3px;
+      margin-top: 60px;
+    }
+    .terrazza-img {
+      overflow: hidden;
+      position: relative;
+    }
+    .terrazza-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.8s var(--ease-luxury), filter 0.5s;
+      filter: saturate(0.75) contrast(1.05);
+    }
+    .terrazza-img:hover img {
+      transform: scale(1.06);
+      filter: saturate(1) contrast(1.05);
+    }
+    .terrazza-img--large {
+      grid-row: span 2;
+      min-height: 600px;
+    }
+    .terrazza-img--tall { min-height: 290px; }
+    .terrazza-img--quote {
+      background: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      min-height: 290px;
+    }
+    .terrazza-img--quote blockquote {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--black);
+      line-height: 1.5;
+      text-align: center;
+    }
+    .terrazza-img--quote cite {
+      display: block;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--black);
+      opacity: 0.6;
+      margin-top: 16px;
+      font-style: normal;
+      font-family: var(--font-body);
+    }
+
+    /* ─── CANTINA ─── */
+    #cantina {
+      background: var(--black-soft);
+      position: relative;
+    }
+    #cantina::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0; height: 1px;
+      background: var(--border);
+    }
+
+    .cantina-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 80px;
+      align-items: start;
+      margin-top: 60px;
+    }
+
+    .cantina-image-wrap {
+      position: relative;
+    }
+    .cantina-image-wrap img {
+      width: 100%;
+      aspect-ratio: 4/5;
+      object-fit: cover;
+      filter: saturate(0.7) contrast(1.1);
+    }
+    .cantina-image-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 60%, rgba(200,169,110,0.15));
+    }
+
+    .cantina-wines { display: flex; flex-direction: column; gap: 0; }
+
+    .wine-item {
+      padding: 24px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: start;
+      cursor: pointer;
+      transition: padding-left 0.35s var(--ease-luxury);
+    }
+    .wine-item:hover { padding-left: 12px; }
+    .wine-item:hover .wine-name { color: var(--gold); }
+
+    .wine-name {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 400;
+      transition: color 0.3s;
+      margin-bottom: 4px;
+    }
+    .wine-region {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+    }
+    .wine-grape {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      font-style: italic;
+      font-family: var(--font-italic);
+    }
+    .wine-vintage {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.12);
+      line-height: 1;
+    }
+
+    /* ─── RICONOSCIMENTI ─── */
+    #awards {
+      background: var(--black);
+      text-align: center;
+      padding: 100px 0;
+    }
+
+    .awards-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 56px;
+    }
+    .awards-grid {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 80px;
+      margin-top: 60px;
+      flex-wrap: wrap;
+    }
+    .award-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .award-icon {
+      font-size: 3rem;
+      line-height: 1;
+    }
+    .award-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+    }
+    .award-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .awards-divider {
+      width: 1px;
+      height: 70px;
+      background: var(--border);
+    }
+
+    .awards-quote {
+      margin-top: 64px;
+      padding-top: 64px;
+      border-top: 1px solid var(--border);
+    }
+    .awards-quote blockquote {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 2.8vw, 2rem);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.5;
+      color: var(--white-dim);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .awards-quote cite {
+      display: block;
+      margin-top: 20px;
+      font-size: 0.68rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-style: normal;
+      font-family: var(--font-body);
+    }
+
+    /* ─── PRENOTAZIONI ─── */
+    #prenotazioni {
+      background: var(--black-soft);
+      position: relative;
+      overflow: hidden;
+    }
+    #prenotazioni::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 50% 70% at 0% 50%, rgba(200,169,110,0.04) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 70% at 100% 50%, rgba(181,107,74,0.03) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .prenotazioni-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 100px;
+      align-items: center;
+    }
+
+    .prenotazioni-info p {
+      font-size: 1rem;
+      color: var(--white-dim);
+      line-height: 1.9;
+      margin-bottom: 16px;
+    }
+
+    .prenotazioni-details {
+      margin-top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .detail-row {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+    .detail-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      min-width: 80px;
+    }
+    .detail-value {
+      font-size: 0.9rem;
+      color: var(--white-dim);
+    }
+
+    /* Form */
+    .booking-form { display: flex; flex-direction: column; gap: 20px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+
+    .form-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--white);
+      padding: 14px 18px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 300;
+      transition: border-color 0.3s, background 0.3s;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--gold-dim);
+      background: rgba(200,169,110,0.04);
+    }
+    .form-input::placeholder { color: var(--text-muted); font-size: 0.85rem; }
+
+    .form-select option { background: var(--black-soft); color: var(--white); }
+
+    .form-textarea { resize: vertical; min-height: 100px; }
+
+    .btn-primary {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      padding: 18px 48px;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+      align-self: flex-start;
+      font-weight: 400;
+    }
+    .btn-primary:hover { background: var(--gold); color: var(--black); }
+
+    .form-note {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-style: italic;
+      font-family: var(--font-italic);
+      margin-top: 8px;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--black);
+      border-top: 1px solid var(--border);
+      padding: 64px 0 40px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px;
+      margin-bottom: 64px;
+    }
+
+    .footer-brand-name {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      color: var(--white);
+    }
+    .footer-brand-name span { color: var(--gold); }
+
+    .footer-tagline {
+      font-family: var(--font-italic);
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 16px;
+    }
+    .footer-social a {
+      width: 36px; height: 36px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.75rem;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .footer-social a:hover { border-color: var(--gold); color: var(--gold); }
+
+    .footer-col-title {
+      font-size: 0.62rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 24px;
+    }
+
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-links a {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--white); }
+
+    .footer-bottom {
+      padding-top: 32px;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-copy {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+    .michelin-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+    }
+    .michelin-badge .star { color: var(--gold); font-size: 1rem; }
+
+    /* ─── MOBILE MENU TOGGLE ─── */
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-toggle span {
+      display: block;
+      width: 24px; height: 1px;
+      background: var(--white);
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1024px) {
+      .about-grid { grid-template-columns: 1fr; gap: 60px; }
+      .about-image-wrap { max-width: 420px; }
+      .cantina-layout { grid-template-columns: 1fr; }
+      .cantina-image-wrap { max-width: 420px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+      .menu-item::before { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      nav.scrolled { padding: 16px 24px; }
+      .nav-links, .nav-reserve { display: none; }
+      .nav-toggle { display: flex; }
+
+      .container { padding: 0 24px; }
+      section { padding: 80px 0; }
+
+      .terrazza-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto;
+      }
+      .terrazza-img--large { grid-column: span 2; min-height: 280px; }
+      .terrazza-img--quote { grid-column: span 2; min-height: auto; }
+
+      .prenotazioni-layout { grid-template-columns: 1fr; gap: 60px; }
+      .form-row { grid-template-columns: 1fr; }
+      .awards-grid { gap: 40px; }
+      .awards-divider { display: none; }
+      .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+      .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+
+      body { cursor: auto; }
+      .cursor, .cursor-ring { display: none; }
+    }
+
+    /* ─── MOBILE NAV OVERLAY ─── */
+    .mobile-nav {
+      position: fixed;
+      inset: 0;
+      background: var(--black);
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    .mobile-nav.open { opacity: 1; pointer-events: all; }
+    .mobile-nav a {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 300;
+      color: var(--white);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.3s;
+    }
+    .mobile-nav a:hover { color: var(--gold); }
+    .mobile-nav-close {
+      position: absolute;
+      top: 24px; right: 24px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* ─── LOADING SCREEN ─── */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: var(--black);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+      transition: opacity 0.8s var(--ease-luxury);
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .loader-logo {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+    .loader-logo span { color: var(--gold); }
+    .loader-bar {
+      width: 120px; height: 1px;
+      background: rgba(255,255,255,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .loader-bar::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: var(--gold);
+      animation: loaderBar 1.4s var(--ease-luxury) forwards;
+    }
+    @keyframes loaderBar {
+      to { left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="loader-logo">Rio <span>Bistro</span></div>
+    <div class="loader-bar"></div>
+  </div>
+
+  <!-- CUSTOM CURSOR -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- MOBILE NAV OVERLAY -->
+  <div class="mobile-nav" id="mobileNav">
+    <button class="mobile-nav-close" onclick="closeMobileNav()">✕</button>
+    <a href="#about" onclick="closeMobileNav()">La Storia</a>
+    <a href="#menu" onclick="closeMobileNav()">Degustazione</a>
+    <a href="#terrazza" onclick="closeMobileNav()">La Terrazza</a>
+    <a href="#cantina" onclick="closeMobileNav()">Cantina</a>
+    <a href="#awards" onclick="closeMobileNav()">Riconoscimenti</a>
+    <a href="#prenotazioni" onclick="closeMobileNav()">Prenota</a>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav id="nav">
+    <a href="#" class="nav-logo">Rio <span>Bistro</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">La Storia</a></li>
+      <li><a href="#menu">Degustazione</a></li>
+      <li><a href="#terrazza">La Terrazza</a></li>
+      <li><a href="#cantina">Cantina</a></li>
+      <li><a href="#awards">Riconoscimenti</a></li>
+    </ul>
+    <a href="#prenotazioni" class="nav-reserve">Prenota</a>
+    <button class="nav-toggle" id="navToggle" onclick="openMobileNav()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-star">✦</div>
+    <div class="hero-star">✦</div>
+    <div class="hero-eyebrow">Riomaggiore · Cinque Terre</div>
+    <h1 class="hero-title">
+      Rio<em>Bistro</em>
+    </h1>
+    <p class="hero-tagline">Dove il mare incontra il piatto</p>
+    <div class="hero-divider"></div>
+    <div class="hero-scroll-hint">Scorri per scoprire</div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-image-wrap reveal">
+          <img
+            src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?w=700&q=80"
+            alt="Lo Chef di Rio Bistro"
+            class="about-image"
+          />
+          <div class="about-badge">
+            <span class="star-symbol">★</span>
+            <span>Stella<br>Michelin</span>
+          </div>
+        </div>
+        <div class="about-body">
+          <div class="section-label reveal">La Nostra Storia</div>
+          <h2 class="section-title reveal reveal-delay-1">Una <em>cucina</em><br>che racconta<br>il territorio</h2>
+          <p class="reveal reveal-delay-2" style="margin-top:32px">
+            Nato dal profondo legame con la terra e il mare delle Cinque Terre, Rio Bistro è un luogo dove ogni portata è un atto poetico. La scogliera di Riomaggiore, il sale dell'aria, le erbe spontanee dei sentieri: tutto confluisce nel piatto.
+          </p>
+          <p class="reveal reveal-delay-2">
+            La nostra cucina di degustazione esplora i confini tra tradizione ligure e linguaggio contemporaneo, guidata da tecniche precise e da materie prime selezionate con ossessione. Ogni abbinamento enologico è concepito come una conversazione tra vino e cibo.
+          </p>
+          <p class="reveal reveal-delay-3" style="font-style:italic;font-family:var(--font-italic);color:var(--text-muted)">
+            Riconosciuti con una stella dalla Guida Michelin e protagonisti di Quattro Ristoranti su Sky Uno.
+          </p>
+          <div class="about-stats reveal reveal-delay-4">
+            <div>
+              <div class="stat-num gold">1</div>
+              <div class="stat-label">Stella Michelin</div>
+            </div>
+            <div>
+              <div class="stat-num gold">4R</div>
+              <div class="stat-label">Quattro Ristoranti</div>
+            </div>
+            <div>
+              <div class="stat-num gold">8</div>
+              <div class="stat-label">Portate degustazione</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu">
+    <div class="container">
+      <div class="menu-header">
+        <div class="section-label reveal">L'Esperienza</div>
+        <h2 class="section-title reveal reveal-delay-1">Menu di<br><em>Degustazione</em></h2>
+        <p class="menu-intro reveal reveal-delay-2">
+          Un percorso in otto atti attraverso i sapori del Mediterraneo ligure, con abbinamento vini su richiesta.
+        </p>
+      </div>
+
+      <div class="menu-tabs reveal">
+        <button class="menu-tab active" onclick="switchTab(this, 'terra-mare')">Terra &amp; Mare</button>
+        <button class="menu-tab" onclick="switchTab(this, 'vegetale')">Vegetale</button>
+        <button class="menu-tab" onclick="switchTab(this, 'vini')">Degustazione Vini</button>
+      </div>
+
+      <div id="terra-mare" class="menu-panel active">
+        <div class="menu-items">
+          <div class="menu-item reveal" data-course="I">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Benvenuto dalla Cucina</div>
+              <div class="menu-item-desc">Amuse-bouche stagionale, pane di farro con burro alle erbe di scogliera</div>
+            </div>
+          </div>
+          <div class="menu-item reveal reveal-delay-1" data-course="II">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Crudo di Branzino</div>
+              <div class="menu-item-desc">Limone di Monterosso, finocchietto selvatico, bottarga di muggine, olio EVO dell'entroterra</div>
+              <div class="menu-item-pairing">✦ Pigato Riviera Ligure di Ponente 2022</div>
+            </div>
+            <div class="menu-item-price">—</div>
+          </div>
+          <div class="menu-item reveal reveal-delay-1" data-course="III">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Ravioli di Magro</div>
+              <div class="menu-item-desc">Ricotta di capra, maggiorana, burro nocciola, tartufo ligure in stagione</div>
+              <div class="menu-item-pairing">✦ Vermentino Costa dei Rosmarini 2021</div>
+            </div>
+            <div class="menu-item-price">—</div>
+          </div>
+          <div class="menu-item reveal reveal-delay-2" data-course="IV">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Risotto al Nero di Seppia</div>
+              <div class="menu-item-desc">Seppie di Spezia, emulsione di prezzemolo, limone confit, caviale di trota</div>
+              <div class="menu-item-pairing">✦ Cinque Terre DOC Sciacchetrà 2019</div>
+            </div>
+            <div class="menu-item-price">—</div>
+          </div>
+          <div class="menu-item reveal reveal-delay-2" data-course="V">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Merluzzo in Acqua Pazza</div>
+              <div class="menu-item-desc">Pomodori ciliegino di Corniglia, olive taggiasche, capperi di Pantelleria</div>
+              <div class="menu-item-pairing">✦ Rossese di Dolceacqua 2021</div>
+            </div>
+            <div class="menu-item-price">—</div>
+          </div>
+          <div class="menu-item reveal reveal-delay-3" data-course="VI">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Agnello della Val di Vara</div>
+              <div class="menu-item-desc">Costolette scottate, jus al Cinque Terre bianco, erbe aromatiche, carciofi di Albenga</div>
+              <div class="menu-item-pairing">✦ Ormeasco di Pornassio 2019</div>
+            </div>
+            <div class="menu-item-price">—</div>
+          </div>
+          <div class="menu-item reveal reveal-delay-3" data-course="VII">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Pre-dessert</div>
+              <div class="menu-item-desc">Sorbetto al basilico genovese, granita al limone di Monterosso</div>
+            </div>
+          </div>
+          <div class="menu-item reveal reveal-delay-4" data-course="VIII">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Sciacchetrà &amp; Cioccolato</div>
+              <div class="menu-item-desc">Ganache fondente, crostata di pinoli, miele di castagno, gelato alla vaniglia bourbon</div>
+              <div class="menu-item-pairing">✦ Sciacchetrà Cinque Terre DOC 2018</div>
+            </div>
+            <div class="menu-item-price">—</div>
+          </div>
+        </div>
+        <div class="menu-cta reveal">
+          <p class="menu-note">Menu degustazione completo — €135 a persona · Con abbinamento vini — €215 a persona</p>
+          <br>
+          <a href="#prenotazioni" class="btn-primary" style="display:inline-block;text-decoration:none;margin-top:8px">Prenota la tua esperienza</a>
+        </div>
+      </div>
+
+      <div id="vegetale" class="menu-panel">
+        <div class="menu-items">
+          <div class="menu-item reveal" data-course="I">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Gazpacho di Pomodori Liguri</div>
+              <div class="menu-item-desc">Brunoise di verdure, basilico in clorofilla, olio al basilico, fiori eduli</div>
+              <div class="menu-item-pairing">✦ Pigato Surfruttato 2022</div>
+            </div>
+          </div>
+          <div class="menu-item reveal reveal-delay-1" data-course="II">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Uovo a Bassa Temperatura</div>
+              <div class="menu-item-desc">Crema di topinambur, tartufo nero, nocciole tostate, aria al parmigiano</div>
+              <div class="menu-item-pairing">✦ Vermentino Bisson Glicine 2021</div>
+            </div>
+          </div>
+          <div class="menu-item reveal reveal-delay-2" data-course="III">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Trofie al Pesto</div>
+              <div class="menu-item-desc">Pesto DOP di Pra', fagiolini di Lavagna, patate di montagna, pinoli tostati al momento</div>
+              <div class="menu-item-pairing">✦ Colline di Levanto Bianco 2022</div>
+            </div>
+          </div>
+          <div class="menu-item reveal reveal-delay-3" data-course="IV">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Sfoglia di Carciofo</div>
+              <div class="menu-item-desc">Carciofo di Albenga confit, lemon curd salato, capperi fritti, erba cipollina</div>
+              <div class="menu-item-pairing">✦ Rossese Bianco 2021</div>
+            </div>
+          </div>
+        </div>
+        <div class="menu-cta reveal">
+          <p class="menu-note">Menu vegetale — €110 a persona · Con abbinamento vini — €185 a persona</p>
+        </div>
+      </div>
+
+      <div id="vini" class="menu-panel">
+        <div class="menu-items">
+          <div class="menu-item reveal" data-course="">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Abbinamento Classico</div>
+              <div class="menu-item-desc">5 vini selezionati dalla nostra cantina in abbinamento al menu degustazione, con commento del sommelier</div>
+            </div>
+            <div class="menu-item-price">+€80</div>
+          </div>
+          <div class="menu-item reveal reveal-delay-1" data-course="">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Abbinamento Premium</div>
+              <div class="menu-item-desc">8 vini con selezione di etichette rare e riserve, incluso un calice di Sciacchetrà d'annata</div>
+            </div>
+            <div class="menu-item-price">+€145</div>
+          </div>
+          <div class="menu-item reveal reveal-delay-2" data-course="">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Percorso Cinque Terre</div>
+              <div class="menu-item-desc">Esclusivamente vini delle Cinque Terre DOC, verticale di Sciacchetrà 2014–2021, narrazione del territorio</div>
+            </div>
+            <div class="menu-item-price">+€95</div>
+          </div>
+          <div class="menu-item reveal reveal-delay-3" data-course="">
+            <div class="menu-item-info">
+              <div class="menu-item-name">Champagne Experience</div>
+              <div class="menu-item-desc">Bollicine di prestigio in abbinamento all'intero percorso, selezione Grand Cru e Blanc de Blancs</div>
+            </div>
+            <div class="menu-item-price">+€185</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TERRAZZA -->
+  <section id="terrazza">
+    <div class="container">
+      <div class="section-label reveal">Le Cinque Terre</div>
+      <h2 class="section-title reveal reveal-delay-1">La Nostra<br><em>Terrazza</em></h2>
+    </div>
+    <div class="terrazza-grid reveal" style="margin-top:48px">
+      <div class="terrazza-img terrazza-img--large">
+        <img
+          src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=900&q=80"
+          alt="Vista dalla terrazza di Rio Bistro"
+        />
+      </div>
+      <div class="terrazza-img terrazza-img--tall">
+        <img
+          src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=500&q=80"
+          alt="Degustazione serale"
+        />
+      </div>
+      <div class="terrazza-img terrazza-img--tall">
+        <img
+          src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=500&q=80"
+          alt="Dettaglio piatto"
+        />
+      </div>
+      <div class="terrazza-img terrazza-img--quote">
+        <blockquote>
+          "Una vista che diventa ingrediente"
+          <cite>— Guida Michelin Italia 2024</cite>
+        </blockquote>
+      </div>
+      <div class="terrazza-img terrazza-img--tall">
+        <img
+          src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?w=500&q=80"
+          alt="Sala interna Rio Bistro"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- CANTINA -->
+  <section id="cantina">
+    <div class="container">
+      <div class="cantina-layout">
+        <div class="cantina-image-wrap reveal">
+          <img
+            src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=600&q=80"
+            alt="La cantina di Rio Bistro"
+          />
+        </div>
+        <div>
+          <div class="section-label reveal">La Cantina</div>
+          <h2 class="section-title reveal reveal-delay-1">Una <em>selezione</em><br>curata con<br>passione</h2>
+          <p class="reveal reveal-delay-2" style="color:var(--text-muted);font-size:0.95rem;line-height:1.9;margin-top:24px;margin-bottom:40px">
+            Oltre 400 etichette, con un focus sui produttori artigianali liguri e una collezione di Sciacchetrà in verticale. Il nostro sommelier costruisce ogni abbinamento come una narrazione parallela al menu.
+          </p>
+
+          <div class="cantina-wines reveal reveal-delay-2">
+            <div class="wine-item">
+              <div>
+                <div class="wine-name">Sciacchetrà Riserva</div>
+                <div class="wine-region">Cinque Terre DOC</div>
+                <div class="wine-grape">Bosco, Albarola, Vermentino — vendemmia tardiva</div>
+              </div>
+              <div class="wine-vintage">2016</div>
+            </div>
+            <div class="wine-item">
+              <div>
+                <div class="wine-name">Pigato Vigneto Veneroso</div>
+                <div class="wine-region">Riviera Ligure di Ponente DOC</div>
+                <div class="wine-grape">Pigato in purezza — macerazione sulle bucce</div>
+              </div>
+              <div class="wine-vintage">2021</div>
+            </div>
+            <div class="wine-item">
+              <div>
+                <div class="wine-name">Rossese di Dolceacqua Sup.</div>
+                <div class="wine-region">Rossese di Dolceacqua DOC</div>
+                <div class="wine-grape">Rossese — eleganza e speziatura marina</div>
+              </div>
+              <div class="wine-vintage">2019</div>
+            </div>
+            <div class="wine-item">
+              <div>
+                <div class="wine-name">Vermentino Colli di Luni</div>
+                <div class="wine-region">Colli di Luni DOC</div>
+                <div class="wine-grape">Vermentino — freschezza salina e florale</div>
+              </div>
+              <div class="wine-vintage">2022</div>
+            </div>
+            <div class="wine-item">
+              <div>
+                <div class="wine-name">Ormeasco di Pornassio</div>
+                <div class="wine-region">Ormeasco di Pornassio DOC</div>
+                <div class="wine-grape">Dolcetto — corpo setoso, finale persistente</div>
+              </div>
+              <div class="wine-vintage">2020</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AWARDS -->
+  <section id="awards">
+    <div class="awards-inner">
+      <div class="section-label reveal" style="justify-content:center">
+        <span style="flex:0 0 40px;height:1px;background:var(--gold-dim);display:inline-block"></span>
+        Riconoscimenti
+      </div>
+      <h2 class="section-title reveal reveal-delay-1" style="text-align:center">Una <em>storia</em> di eccellenza</h2>
+
+      <div class="awards-grid reveal reveal-delay-2">
+        <div class="award-item">
+          <div class="award-icon">★</div>
+          <div class="award-title">Stella Michelin</div>
+          <div class="award-sub">Guida Michelin Italia</div>
+        </div>
+        <div class="awards-divider"></div>
+        <div class="award-item">
+          <div class="award-icon">🎬</div>
+          <div class="award-title">Quattro Ristoranti</div>
+          <div class="award-sub">Sky Uno — Cinque Terre</div>
+        </div>
+        <div class="awards-divider"></div>
+        <div class="award-item">
+          <div class="award-icon">🍷</div>
+          <div class="award-title">Gambero Rosso</div>
+          <div class="award-sub">Tre Bicchieri Vini</div>
+        </div>
+      </div>
+
+      <div class="awards-quote reveal">
+        <blockquote>
+          "Una cucina che emoziona. Ogni portata parla di mare, di scogliera, di una Liguria autentica e mai retorica."
+        </blockquote>
+        <cite>— Guida Michelin Italia, 2024</cite>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRENOTAZIONI -->
+  <section id="prenotazioni">
+    <div class="container">
+      <div class="prenotazioni-layout">
+        <div>
+          <div class="section-label reveal">Prenota</div>
+          <h2 class="section-title reveal reveal-delay-1">Riserva la tua<br><em>serata</em></h2>
+          <div class="prenotazioni-info">
+            <p class="reveal reveal-delay-2" style="margin-top:28px">
+              Il nostro servizio si svolge in due turni serali. Raccomandiamo di prenotare con almeno due settimane di anticipo, specialmente nel periodo estivo.
+            </p>
+            <div class="prenotazioni-details reveal reveal-delay-3">
+              <div class="detail-row">
+                <span class="detail-label">Orari</span>
+                <span class="detail-value">19:00 – 21:00 · 21:15 – 23:15</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Chiusura</span>
+                <span class="detail-value">Lunedì e martedì</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Telefono</span>
+                <span class="detail-value">+39 0187 000 000</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Email</span>
+                <span class="detail-value">info@riobistro.it</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Dove</span>
+                <span class="detail-value">Via Colombo 12, Riomaggiore (SP)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="booking-form reveal reveal-delay-2">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="nome">Nome</label>
+                <input class="form-input" id="nome" type="text" placeholder="Il tuo nome" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cognome">Cognome</label>
+                <input class="form-input" id="cognome" type="text" placeholder="Il tuo cognome" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="email">Email</label>
+                <input class="form-input" id="email" type="email" placeholder="tua@email.it" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tel">Telefono</label>
+                <input class="form-input" id="tel" type="tel" placeholder="+39 000 0000000" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="data">Data</label>
+                <input class="form-input" id="data" type="date" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="turno">Turno</label>
+                <select class="form-select" id="turno">
+                  <option value="">Seleziona orario</option>
+                  <option>19:00 – Primo turno</option>
+                  <option>21:15 – Secondo turno</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="coperti">Coperti</label>
+                <select class="form-select" id="coperti">
+                  <option value="">N° ospiti</option>
+                  <option>1 persona</option>
+                  <option>2 persone</option>
+                  <option>3 persone</option>
+                  <option>4 persone</option>
+                  <option>5–6 persone</option>
+                  <option>Gruppo (7+)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="menu-sel">Menu</label>
+                <select class="form-select" id="menu-sel">
+                  <option value="">Preferenza menu</option>
+                  <option>Terra &amp; Mare</option>
+                  <option>Vegetale</option>
+                  <option>Da decidere</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="note">Note &amp; Intolleranze</label>
+              <textarea class="form-textarea" id="note" placeholder="Allergie, intolleranze, occasioni speciali..."></textarea>
+            </div>
+            <button class="btn-primary" onclick="handleBooking()">Invia Richiesta</button>
+            <p class="form-note">La prenotazione sarà confermata entro 24 ore via email.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand-name">Rio <span>Bistro</span></div>
+          <p class="footer-tagline">Cucina di mare e territorio<br>alle Cinque Terre</p>
+          <div class="footer-social">
+            <a href="#" aria-label="Instagram">IG</a>
+            <a href="#" aria-label="Facebook">FB</a>
+            <a href="#" aria-label="TripAdvisor">TA</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Esplora</div>
+          <ul class="footer-links">
+            <li><a href="#about">La Nostra Storia</a></li>
+            <li><a href="#menu">Menu Degustazione</a></li>
+            <li><a href="#cantina">La Cantina</a></li>
+            <li><a href="#terrazza">La Terrazza</a></li>
+            <li><a href="#awards">Riconoscimenti</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">Contatti</div>
+          <ul class="footer-links">
+            <li><a href="#">+39 0187 000 000</a></li>
+            <li><a href="#">info@riobistro.it</a></li>
+            <li><a href="#">Via Colombo 12</a></li>
+            <li><a href="#">Riomaggiore (SP)</a></li>
+            <li><a href="#">Come raggiungerci</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">Orari</div>
+          <ul class="footer-links">
+            <li><a href="#">Mer – Dom</a></li>
+            <li><a href="#">19:00 – 23:30</a></li>
+            <li><a href="#" style="margin-top:8px;display:block">Chiuso Lun – Mar</a></li>
+            <li><a href="#prenotazioni" style="color:var(--gold);margin-top:16px;display:block">→ Prenota ora</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2024 Rio Bistro — Riomaggiore, Cinque Terre · P.IVA 00000000000</p>
+        <div class="michelin-badge">
+          <span class="star">★</span> Stella Michelin 2024
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ─── LOADER ───
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+        document.getElementById('hero').classList.add('loaded');
+      }, 1600);
+    });
+
+    // ─── CUSTOM CURSOR ───
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+      setTimeout(() => {
+        ring.style.left = e.clientX + 'px';
+        ring.style.top  = e.clientY + 'px';
+      }, 80);
+    });
+
+    document.querySelectorAll('a, button, .wine-item, .menu-item, .terrazza-img').forEach(el => {
+      el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+      el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+    });
+
+    // ─── NAVBAR SCROLL ───
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ─── SCROLL REVEAL ───
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            revealObserver.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // ─── MENU TABS ───
+    function switchTab(btn, panelId) {
+      document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const panel = document.getElementById(panelId);
+      panel.classList.add('active');
+      panel.querySelectorAll('.reveal').forEach(el => {
+        el.classList.remove('visible');
+        setTimeout(() => el.classList.add('visible'), 50);
+      });
+    }
+
+    // ─── MOBILE NAV ───
+    function openMobileNav() {
+      document.getElementById('mobileNav').classList.add('open');
+    }
+    function closeMobileNav() {
+      document.getElementById('mobileNav').classList.remove('open');
+    }
+
+    // ─── BOOKING ───
+    function handleBooking() {
+      const nome = document.getElementById('nome').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const data = document.getElementById('data').value;
+      if (!nome || !email || !data) {
+        alert('Compila i campi obbligatori: nome, email e data.');
+        return;
+      }
+      alert('Grazie, ' + nome + '! La tua richiesta è stata inviata. Ti contatteremo entro 24 ore per confermare la prenotazione.');
+    }
+
+    // ─── PARALLAX HERO ───
+    window.addEventListener('scroll', () => {
+      const scrolled = window.scrollY;
+      const heroBg = document.querySelector('.hero-bg');
+      if (heroBg && scrolled < window.innerHeight) {
+        heroBg.style.transform = `scale(1) translateY(${scrolled * 0.3}px)`;
+      }
+    });
+  </script>
+</body>
+</html>
